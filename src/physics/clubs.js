@@ -22,6 +22,7 @@ export const LIES = {
   rough:   { max: 205, speed: 0.95, spin: 0.55, launch: 1.5, disp: 3.6, label: 'Rough' },
   sand:    { max: 160, speed: 0.9, spin: 0.75, launch: 2, disp: 4.5, label: 'Bunker' },
   deep:    { max: 60, speed: 0.8, spin: 1.0, launch: 10, disp: 6, label: 'Deep bunker' },
+  road:    { max: 190, speed: 0.93, spin: 0.7, launch: -1, disp: 4.5, label: 'The road' },
   trees:   { max: 120, speed: 0.75, spin: 0.6, launch: -4, disp: 6.5, label: 'Under the trees' },
 };
 export const lieKey = (lie) => (lie.s === 'sand' && lie.deep ? 'deep' : LIES[lie.s] ? lie.s : 'rough');

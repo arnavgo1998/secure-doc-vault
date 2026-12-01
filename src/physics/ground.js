@@ -2,8 +2,8 @@
 import { GRAV } from './flight.js';
 
 /** Rolling resistance (yd/s^2) per surface. Greens come from the course's green speed. */
-export const ROLL_DECEL = { tee: 2.4, fairway: 2.4, rough: 8.5, sand: 30, trees: 16, oob: 2.4, water: 2.4 };
-const RESTITUTION = { tee: 0.3, fairway: 0.3, green: 0.2, rough: 0.12, sand: 0.03, trees: 0.05 };
+export const ROLL_DECEL = { tee: 2.4, fairway: 2.4, rough: 8.5, sand: 30, trees: 16, road: 1.7, oob: 2.4, water: 2.4 };
+const RESTITUTION = { tee: 0.3, fairway: 0.3, green: 0.2, rough: 0.12, sand: 0.03, trees: 0.05, road: 0.5 };
 export const CUP_RADIUS = 0.12;      // capture radius (yd), a little generous for playability
 export const CUP_SPEED = 1.75;       // faster than this and the ball lips out
 
@@ -11,6 +11,7 @@ function tangentRetention(s, spinK) {
   if (s === 'green') return Math.min(0.8, Math.max(0.06, 0.66 - 0.055 * spinK));
   if (s === 'fairway' || s === 'tee') return Math.min(0.85, Math.max(0.2, 0.76 - 0.04 * spinK));
   if (s === 'rough') return 0.38;
+  if (s === 'road') return 0.72;
   if (s === 'sand') return 0.06;
   return 0.2;
 }

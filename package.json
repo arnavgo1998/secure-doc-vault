@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",
-    "build:artifact": "vite build && node scripts/artifact.mjs"
+    "build:artifact": "vite build && node scripts/artifact.mjs",
+    "build:plate": "vite build -c vite.plate.config.js && node scripts/artifact.mjs dist-plate/plate.html dist-plate/road-hole.html"
   },
   "dependencies": {
     "three": "0.170.0"

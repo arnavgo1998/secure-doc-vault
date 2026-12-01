@@ -1,0 +1,20 @@
+// Screenshots of the Road Hole plate flow: node scripts/plate-shots.mjs [mobile]
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http';
+const require = createRequire(import.meta.url); const { chromium, devices } = require('playwright');
+const html = fs.readFileSync('dist-plate/plate.html', 'utf8'); fs.mkdirSync('screens', { recursive: true });
+const server = http.createServer((q, s) => { s.writeHead(200, { 'content-type': 'text/html' }); s.end(html); }).listen(4321);
+const mobile = process.argv[2] === 'mobile', tag = mobile ? 'm-' : '';
+const browser = await chromium.launch();
+const ctx = await browser.newContext(mobile ? { ...devices['iPhone 13'] } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+await page.goto('http://localhost:4321/#proof'); await page.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 90000 });
+await page.waitForTimeout(1200); await page.fill('#signName', 'Arnav Goyal'); await page.screenshot({ path: `screens/${tag}rh-1-book.png` });
+await page.click('#walk'); await page.waitForTimeout(5200); await page.screenshot({ path: `screens/${tag}rh-2-tee.png` });
+const box = await page.locator('#plate').boundingBox(); const cx = box.x + box.width / 2, cy = box.y + box.height / 2, pull = box.height * 0.17;
+const shot = async (dx, dy, name) => { await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + dx, cy + dy, { steps: 12 }); await page.waitForTimeout(350); if (name) await page.screenshot({ path: `screens/${tag}rh-${name}.png` }); await page.mouse.up(); };
+await shot(-6, pull, '3-aim'); await page.waitForTimeout(2600); await page.screenshot({ path: `screens/${tag}rh-4-flight.png` }); await page.waitForTimeout(6500);
+await shot(-4, pull * 0.86, null); await page.waitForTimeout(9000); await page.screenshot({ path: `screens/${tag}rh-5-approach.png` });
+await shot(0, pull * 0.5, '6-short'); await page.waitForTimeout(8000); await page.screenshot({ path: `screens/${tag}rh-7-near.png` });
+await page.evaluate(() => window.__proof(4)); await page.waitForTimeout(6500); await page.screenshot({ path: `screens/${tag}rh-8-board.png` });
+await page.click('#toKeep'); await page.waitForTimeout(1800); await page.screenshot({ path: `screens/${tag}rh-9-keep.png` });
+console.log(errs.length ? errs.join('\n') : 'no errors'); await browser.close(); server.close();
