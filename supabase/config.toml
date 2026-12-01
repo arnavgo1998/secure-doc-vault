@@ -1,5 +1,0 @@
-
-project_id = "kbsrfphnaktkaabajswf"
-
-[functions.extract-pdf-data]
-verify_jwt = true

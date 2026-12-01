@@ -1,26 +1,122 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>secure-doc-vault</title>
-    <meta name="description" content="Lovable Generated Project" />
-    <meta name="author" content="Lovable" />
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Grand Tour</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Caveat:wght@600;700&family=Cinzel:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<meta name="description" content="Play one signature hole at each of twenty of the world's great golf courses and earn a keepsake from each.">
 
-    <meta property="og:title" content="secure-doc-vault" />
-    <meta property="og:description" content="Lovable Generated Project" />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+</head>
+<body>
+<header class="marquee">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Twenty courses · Twenty keepsakes</div>
+      <h1>The Grand Tour</h1>
+      <p class="lede">Play one signature hole at each of twenty of the world's great courses, in order. Hole out to win a keepsake from each, cast in the metal your score earns.</p>
+      <div class="cta-row"><button class="btn primary" id="nextBtn" type="button">Tee off</button><button class="btn ghost" id="certBtn" type="button" hidden>View your certificate</button></div>
+      <label class="settings" for="qualitySel">Graphics
+        <select id="qualitySel"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select>
+        <span id="qualityNow"></span></label>
+    </div>
+    <div class="stats" aria-label="Tour progress">
+      <div class="stat"><small>TO PAR</small><b id="mTotal">–</b></div>
+      <div class="stat"><small>THRU</small><b id="mThru">0</b></div>
+      <div class="stat"><small>KEEPSAKES</small><b id="mKeep">0/20</b></div>
+    </div>
+  </div>
+</header>
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@lovable_dev" />
-    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
-  </head>
+<main class="wrap">
+  <section aria-labelledby="lbTitle">
+    <div class="sec-head"><h2 id="lbTitle">Leaderboard</h2><p>Finish a hole to unlock the next.</p></div>
+    <div class="board">
+      <div class="board-top" aria-hidden="true"><span>NO.</span><span>COURSE</span><span class="c-hole">HOLE</span><span>PAR</span><span class="c-yds">YDS</span><span>YOU</span><span></span></div>
+      <ol id="rows"></ol>
+    </div>
+  </section>
+  <section class="cabinet" aria-labelledby="cabTitle">
+    <div class="sec-head"><h2 id="cabTitle">The Cabinet</h2><p>Platinum · Gold · Silver · Bronze · Pewter</p></div>
+    <div id="shelf"></div>
+  </section>
+</main>
+<footer class="wrap"><p>A fan-made tribute, not affiliated with or endorsed by any club. Hole layouts are a faithful interpretation rather than survey-accurate, and the emblems are original designs. Ground, sand, rock and bark textures are CC0 scans from Poly Haven. Progress is saved in this browser.</p></footer>
 
-  <body>
-    <div id="root"></div>
-    <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! -->
-    <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<div id="play" hidden>
+  <div id="stage"></div>
+  <div id="pinTag" hidden></div>
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="hplate hcourse"><b id="hCourse"></b><small id="hHole"></small></div>
+      <div class="hud-row"><button class="tbtn" id="backBtn" type="button">← Leaderboard</button><button class="tbtn" id="muteBtn" type="button" aria-pressed="false">Sound on</button><button class="tbtn" id="musicBtn" type="button" aria-pressed="false">Music on</button></div>
+    </div>
+    <div class="hstats">
+      <div class="hs"><small id="hStrokeLbl">Shot</small><b id="hStroke">1</b></div>
+      <div class="hs"><small>To pin</small><b id="hPin">–</b></div>
+      <div class="hs"><small>Lie</small><b id="hLie">Tee</b></div>
+      <div class="hs opt"><small>Club</small><b id="hClub">–</b></div>
+      <div class="hs"><small>Wind</small><b><svg id="windArrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1 L12 9 L8 8 L8 13 L6 13 L6 8 L2 9 Z" fill="#c42032"/></svg><span id="hWind"></span></b><span class="sub" id="hWindDesc"></span></div>
+    </div>
+  </div>
+  <div id="meter" hidden><div class="bar"><i></i></div><div id="meterVal"></div></div>
+  <div class="hud-br">
+    <canvas id="mini" width="220" height="330" aria-label="Hole map. Tap to aim at a spot."></canvas>
+    <div class="aimpad"><button id="aimL" type="button" aria-label="Aim left">◀</button><button id="aimPin" type="button">Aim at flag</button><button id="aimR" type="button" aria-label="Aim right">▶</button></div>
+  </div>
+  <div id="hint" hidden>Pull back and release to swing. Drag sideways to shape the aim.</div>
+  <div id="toast" hidden role="status"></div>
+  <div id="banner" hidden></div>
+  <div id="introCard" hidden>
+    <div id="icArrive">
+      <div class="eyebrow">Arriving at the clubhouse</div>
+      <div id="icClub"></div><p id="icEst"></p>
+      <ul id="icLore"></ul>
+      <p id="icFlora"></p>
+      <div class="ic-btns"><button class="btn primary" id="walkBtn" type="button">Walk to the tee</button><button class="btn ghost" id="skipBtn" type="button">Skip to the shot</button></div>
+    </div>
+    <div id="icHoleSec" hidden>
+      <div class="eyebrow">Now on the tee</div>
+      <div id="icCourse"></div><p id="icPlace"></p>
+      <p id="icHole"></p><p id="icMeta"></p>
+      <p id="icFact"></p><p id="icKs"></p>
+      <button class="btn primary" id="teeOff" type="button">Tee off</button>
+    </div>
+  </div>
+</div>
+
+<div id="loading" hidden><div><div class="eyebrow" style="color:#b9cdb9">Travelling to</div><b id="loadName"></b><small id="loadStep"></small></div></div>
+
+<div class="modal" id="award" hidden role="dialog" aria-modal="true" aria-labelledby="awardTitle">
+  <div class="sheet">
+    <canvas id="awardCanvas" width="760" height="760"></canvas>
+    <div class="info">
+      <div class="eyebrow" id="awardKicker">Keepsake earned</div>
+      <h3 id="awardTitle"></h3>
+      <span class="tier" id="awardTier"></span>
+      <p id="awardText"></p>
+      <div class="btns"><button class="btn primary" id="awardNext" type="button">Next course</button><button class="btn ghost" id="awardCabinet" type="button">Put it in the cabinet</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="view" hidden role="dialog" aria-modal="true" aria-labelledby="viewTitle">
+  <div class="sheet">
+    <canvas id="viewCanvas" width="760" height="760"></canvas>
+    <div class="info">
+      <div class="eyebrow" id="viewSub"></div>
+      <h3 id="viewTitle"></h3>
+      <span class="tier" id="viewTier"></span>
+      <p id="viewFact"></p><ul id="viewLore"></ul><p id="viewDate"></p>
+      <div class="btns"><button class="btn primary" id="viewPlay" type="button">Tee off</button><button class="btn ghost" data-close type="button">Close</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="cert" hidden role="dialog" aria-modal="true" aria-label="Grand Tour certificate">
+  <div class="sheet cert"><canvas id="certCanvas" width="1800" height="1290"></canvas><div class="btns"><button class="btn ghost" data-close type="button">Close</button></div></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
 </html>
